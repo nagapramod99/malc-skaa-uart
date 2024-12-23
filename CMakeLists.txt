@@ -1,14 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 project(t113-skaa-uart-driver)
 
-FetchContent_Declare(
-    libspine
-    GIT_REPOSITORY https://bitbucket.org/elevenengineering/libspine
-    GIT_TAG f3a802f
-)
-
-FetchContent_MakeAvailable(libspine)
-
 set(kProjSrc ${CMAKE_CURRENT_LIST_DIR}/src/SkaaUARTDaemon.cpp)
 set(kDaemonName "skaa-uartd")
 set(kTestName "skaa-uart-test")
