@@ -7,7 +7,7 @@ int main(int argc, char* argv[])
   
   SkaaUART skaa_uart;
 
-  skaa_uart.send_malc_command(
+  skaa_uart.SendMalcCommand(
     MalcCommand::SPH, 
     0
   );

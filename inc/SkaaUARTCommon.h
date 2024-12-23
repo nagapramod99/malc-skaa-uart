@@ -16,5 +16,31 @@ enum class MalcCommand : uint16_t {
   AMP_EN
 };
 
+enum class UARTState : uint16_t {
+  IDLE = 0,
+  REQ_RESPONSE,
+  MALC_CMD,
+  ACK,
+  NACK
+};
+
+enum class UARTCommand : uint16_t {
+  READ = 0x50,
+  WRITE = 0x51,
+  REQ_RESPONSE = 0x52,
+  ACK = 0x53,
+  NACK = 0x54,
+  MALC_CMD_TO_MPU = 0x55,
+  MALC_CMD_TO_X2 = 0x56
+};
+
+static const uint8_t kMaxPayloadLen = 16;
+
+struct SkaaUartApi {
+  MalcCommand cmd;
+  uint8_t len;
+  std::array<uint8_t, kMaxPayloadLen> payload;
+};
+
 
 #endif // _SKAA_UART_COMMON_

@@ -8,6 +8,8 @@
 
 int main(int argc, char* argv[])
 {
+  SkaaUART skaa_uart;
+
   // change to the "/" directory
   int nochdir = 0;
 
@@ -22,7 +24,7 @@ int main(int argc, char* argv[])
   // our process is now a daemon!
   for(uint16_t i = 0; i < 10; i++) {
     
-    uint8_t num = collect_skaa_uart_apis(&uart_api_buf, uart_api_buf.size());
+    uint8_t num = skaa_uart.CollectSkaaUARTApis(&uart_api_buf, uart_api_buf.size());
 
     sleep(1);
   }

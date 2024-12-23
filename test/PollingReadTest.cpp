@@ -11,7 +11,7 @@ int main(int argc, char* argv[])
 
   for (uint8_t i = 0; i < kNumReads; i++) {
 
-    uint8_t num = skaa_uart.collect_apis(&uart_api_buf, uart_api_buf.size());
+    uint8_t num = skaa_uart.CollectSkaaUARTApis(&uart_api_buf, uart_api_buf.size());
 
     for (uint8_t api_idx = 0; api_idx < num; api_idx++) {
       std::cout << "CMD: " << static_cast<uint8_t>(uart_api_buf[api_idx].cmd) << ' '; 
