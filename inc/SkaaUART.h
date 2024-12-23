@@ -6,6 +6,8 @@
 
 #include "CircularBuffer.h"
 
+#include "API_Consts.h"
+
 #include "SkaaUARTDevice.h"
 #include "SkaaUARTCommon.h"
 
@@ -13,7 +15,7 @@ class SkaaUART {
 public:
   int CollectSkaaUARTApis(SkaaUartApi* data, uint16_t max_len)
   {
-    int n = dev.Read(fd, &rx_buffer[0], kRXSize);
+    int n = dev.Read(&rx_buffer[0], kRXSize);
 
     uint16_t idx = 0;
     for (uint16_t i = 0; i < n; i++) {
@@ -152,11 +154,11 @@ private:
   {
     uint8_t len = proc_buffer.Pop();
     
-    for (uint16_t i = 0; i < length; i++) {
+    for (uint16_t i = 0; i < len; i++) {
       proc_buffer.Pop();
     }
     
-    state_ = UARTState::IDLE;
+    rx_state = UARTState::IDLE;
 
     return false;
   }
@@ -169,37 +171,37 @@ private:
       proc_buffer.Pop();
     }
     
-    state_ = UARTState::IDLE;
+    rx_state = UARTState::IDLE;
 
     return false;
   }
 
-  bool OnMALCCmd(SkaaUartApi* data, uint16_t data_idx)
+  bool OnMalcCmd(SkaaUartApi* data, uint16_t data_idx)
   {
-    data[data_idx]->cmd = UARTCommand::MALC_CMD_TO_MPU;
+    data[data_idx].cmd = UARTCommand::MALC_CMD_TO_MPU;
 
-    data[data_idx]->len = proc_buffer.Pop();
+    data[data_idx].len = proc_buffer.Pop();
     
     for (uint16_t i = 0; i < len; i++) {
-      data[data_idx]->payload[i] = proc_buffer.Pop();
+      data[data_idx].payload[i] = proc_buffer.Pop();
     }
     
-    state_ = UARTState::IDLE;
+    rx_state = UARTState::IDLE;
 
     return true;
   }
 
   bool OnRequestResponse(SkaaUartApi* data, uint16_t data_idx)
   {
-    data[data_idx]->cmd = UARTCommand::REQ_RESPONSE;
+    data[data_idx].cmd = UARTCommand::REQ_RESPONSE;
 
-    data[data_idx]->len = proc_buffer.Pop();
+    data[data_idx].len = proc_buffer.Pop();
     
     for (uint16_t i = 0; i < len; i++) {
-      data[data_idx]->payload[i] = proc_buffer.Pop();
+      data[data_idx].payload[i] = proc_buffer.Pop();
     }
     
-    state_ = UARTState::IDLE;
+    rx_state = UARTState::IDLE;
 
     return true;
   }
@@ -223,6 +225,8 @@ private:
   std::array<uint8_t, kRXSize> rx_buffer;
 
   UARTState rx_state = UARTState::IDLE;
+
+  uint8_t timeout_counter = 0;
 
 };
 

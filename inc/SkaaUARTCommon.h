@@ -2,6 +2,8 @@
 #ifndef _SKAA_UART_COMMON_
 #define _SKAA_UART_COMMON_
 
+#include <cstdint>
+
 enum class MalcCommand : uint8_t {
   // APIs X2 -> T113i
   BUTTON_SHORT_PRESS = 0x00,

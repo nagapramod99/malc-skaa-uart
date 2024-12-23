@@ -1,6 +1,6 @@
 
-#ifndef _SKAA_UART_
-#define _SKAA_UART_
+#ifndef _SKAA_UART_DEVICE_
+#define _SKAA_UART_DEVICE_
 
 #include <cstdint.h>
 #include <errno.h>
@@ -123,4 +123,4 @@ private:
 };
 
 
-#endif // _SKAA_UART_
+#endif // _SKAA_UART_DEVICE_
