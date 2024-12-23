@@ -2,7 +2,7 @@
 #ifndef _SKAA_UART_COMMON_
 #define _SKAA_UART_COMMON_
 
-enum class MalcCommand : uint16_t {
+enum class MalcCommand : uint8_t {
   // APIs X2 -> T113i
   BUTTON_SHORT_PRESS = 0x00,
   BUTTON_LONG_PRESS,
@@ -16,7 +16,7 @@ enum class MalcCommand : uint16_t {
   AMP_EN
 };
 
-enum class UARTState : uint16_t {
+enum class UARTState : uint8_t {
   IDLE = 0,
   REQ_RESPONSE,
   MALC_CMD,
@@ -24,7 +24,7 @@ enum class UARTState : uint16_t {
   NACK
 };
 
-enum class UARTCommand : uint16_t {
+enum class UARTCommand : uint8_t {
   READ = 0x50,
   WRITE = 0x51,
   REQ_RESPONSE = 0x52,
@@ -37,7 +37,7 @@ enum class UARTCommand : uint16_t {
 static const uint8_t kMaxPayloadLen = 16;
 
 struct SkaaUartApi {
-  MalcCommand cmd;
+  UARTCommand cmd;
   uint8_t len;
   std::array<uint8_t, kMaxPayloadLen> payload;
 };

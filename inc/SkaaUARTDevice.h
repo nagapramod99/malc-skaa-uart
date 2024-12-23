@@ -2,6 +2,7 @@
 #ifndef _SKAA_UART_
 #define _SKAA_UART_
 
+#include <cstdint.h>
 #include <errno.h>
 #include <fcntl.h> 
 #include <string.h>
@@ -25,9 +26,14 @@ public:
     CloseUART();
   }
 
-  int read(uint8_t* data, uint16_t len)
+  int Read(uint8_t* data, uint16_t len)
   {
-    return read(fd, &rx_buffer[0], kRXSize);
+    return read(fd, &data[0], len);
+  }
+
+  int Write(uint8_t* data, uint16_t len)
+  {
+    return write(fd, &data[0], len);
   }
 
 private:

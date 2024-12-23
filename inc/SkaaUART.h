@@ -2,21 +2,18 @@
 #ifndef _SKAA_UART_
 #define _SKAA_UART_
 
-#include <errno.h>
-#include <fcntl.h> 
-#include <string.h>
-#include <termios.h>
-#include <unistd.h>
+#include <array.h>
 
 #include "CircularBuffer.h"
 
+#include "SkaaUARTDevice.h"
 #include "SkaaUARTCommon.h"
 
 class SkaaUART {
 public:
   int CollectSkaaUARTApis(SkaaUartApi* data, uint16_t max_len)
   {
-    int n = read(fd, &rx_buffer[0], kRXSize);
+    int n = dev.Read(fd, &rx_buffer[0], kRXSize);
 
     uint16_t idx = 0;
     for (uint16_t i = 0; i < n; i++) {
@@ -40,8 +37,50 @@ public:
 
   }
 
-private:
+  void SendMalcCommand(MalcCommand cmd, uint8_t datum)
+  {
+    const std::array<uint8_t, 4> buf = {{
+      static_cast<uint8_t>(UARTCommand::MALC_CMD_TO_X2),
+      2,
+      static_cast<uint8_t>(cmd),
+      datum,
+    }};
 
+    dev.Write(buf, buf.size());
+  }
+  
+  void WriteSkaaApi(RegIndex reg, uint8_t destination, uint8_t* data, uint8_t len)
+  {
+    static const uint8_t kMaxDataLen = 8;
+    uint8_t true_len = std::min(len, kMaxDataLen);
+
+    std::array<uint8_t, 12> buf = {{
+      static_cast<uint8_t>(UARTCommand::WRITE),
+      true_len + 2,
+      static_cast<uint8_t>(reg),
+      destination
+    }};
+
+    for (uint8_t i = 0; i < true_len; i++) {
+      buf[i + 4] = data[i];
+    }
+
+    dev.Write(buf, true_len + 4);
+  }
+  
+  void RequestSkaaApi(RegIndex reg, uint8_t destination)
+  {
+    std::array<uint8_t, 4> buf = {{
+      static_cast<uint8_t>(UARTCommand::READ),
+      2,
+      static_cast<uint8_t>(reg),
+      destination
+    }};
+
+    dev.Write(buf, buf.size());
+  }
+
+private:
   void Reset(void)
   {
     rxBuffer_.FlushFromReader();
@@ -59,22 +98,21 @@ private:
     }
 
     if (IsPayloadReady()) {
-      uint16_t length = rxBuffer_.Pop();
 
       timeout_counter = 0;
 
       switch (rx_state) {
         case UARTState::REQ_RESPONSE: {
-          return OnRequestResponse(length);
+          return OnRequestResponse(data, data_idx);
         }
         case UARTState::MALC_CMD: {
-          return OnMalcCmd(length);
+          return OnMalcCmd(data, data_idx);
         }
         case UARTState::ACK: {
-          return OnACK(length);
+          return OnACK(data, data_idx);
         }
         case UARTState::NACK: {
-          return OnNACK(length);
+          return OnNACK(data, data_idx);
         }
         default: {
           Reset();
@@ -110,35 +148,60 @@ private:
     return true;
   }
 
-  void OnMALCCmd(uint16_t length)
+  bool OnACK(SkaaUartApi*, uint16_t)
   {
+    uint8_t len = proc_buffer.Pop();
     
-    MalcCommand cmd = static_cast<MalcCommand>(proc_buffer.Pop());
-    uint16_t datum = proc_buffer.Pop();
-    
-    for (uint16_t i = 0; i < length - 2; i++) {
+    for (uint16_t i = 0; i < length; i++) {
       proc_buffer.Pop();
     }
     
-    switch (cmd) {
-      case MalcCommand::SPH: {
-        board::soft_power.Set(datum);
-        break;
-      }
-      case MalcCommand::REM_EN: {
-        board::rem_en.Set(datum);
-        break;
-      }
-      case MalcCommand::AMP_EN: {
-        board::amp_stby.Set(datum);
-        break;
-      }
-      default: {
-        break;
-      }
-    }
-
     state_ = UARTState::IDLE;
+
+    return false;
+  }
+
+  bool OnNACK(SkaaUartApi*, uint16_t)
+  {
+    uint8_t len = proc_buffer.Pop();
+    
+    for (uint16_t i = 0; i < len; i++) {
+      proc_buffer.Pop();
+    }
+    
+    state_ = UARTState::IDLE;
+
+    return false;
+  }
+
+  bool OnMALCCmd(SkaaUartApi* data, uint16_t data_idx)
+  {
+    data[data_idx]->cmd = UARTCommand::MALC_CMD_TO_MPU;
+
+    data[data_idx]->len = proc_buffer.Pop();
+    
+    for (uint16_t i = 0; i < len; i++) {
+      data[data_idx]->payload[i] = proc_buffer.Pop();
+    }
+    
+    state_ = UARTState::IDLE;
+
+    return true;
+  }
+
+  bool OnRequestResponse(SkaaUartApi* data, uint16_t data_idx)
+  {
+    data[data_idx]->cmd = UARTCommand::REQ_RESPONSE;
+
+    data[data_idx]->len = proc_buffer.Pop();
+    
+    for (uint16_t i = 0; i < len; i++) {
+      data[data_idx]->payload[i] = proc_buffer.Pop();
+    }
+    
+    state_ = UARTState::IDLE;
+
+    return true;
   }
 
   bool IsPayloadReady(void)
