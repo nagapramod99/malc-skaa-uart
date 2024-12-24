@@ -13,6 +13,9 @@
 
 class SkaaUART {
 public:
+  SkaaUART() {}
+  ~SkaaUART() {}
+  
   int CollectSkaaUARTApis(SkaaUartApi* data, uint16_t max_len)
   {
     int n = dev.Read(&rx_buffer[0], kRXSize);
@@ -41,7 +44,7 @@ public:
 
   void SendMalcCommand(MalcCommand cmd, uint8_t datum)
   {
-    const std::array<uint8_t, 4> buf = {{
+    std::array<uint8_t, 4> buf = {{
       static_cast<uint8_t>(UARTCommand::MALC_CMD_TO_X2),
       2,
       static_cast<uint8_t>(cmd),

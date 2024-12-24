@@ -6,8 +6,8 @@
 #include <stdio.h>
 #include <cstdint>
 
-static const uint8_t kNumReads = 10;
-static const std::array<SkaaUartApi, 32> uart_api_buf;
+// static const uint8_t kNumReads = 10;
+// static const std::array<SkaaUartApi, 32> uart_api_buf;
 
 int main(int argc, char* argv[])
 {
@@ -27,7 +27,7 @@ int main(int argc, char* argv[])
   // our process is now a daemon!
   for(uint16_t i = 0; i < 10; i++) {
     
-    uint8_t num = skaa_uart.CollectSkaaUARTApis(&uart_api_buf, uart_api_buf.size());
+    // uint8_t num = skaa_uart.CollectSkaaUARTApis(&uart_api_buf, uart_api_buf.size());
 
     sleep(1);
   }
