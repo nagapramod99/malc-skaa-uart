@@ -2,7 +2,7 @@
 #ifndef _SKAA_UART_
 #define _SKAA_UART_
 
-#include <array.h>
+#include <array>
 
 #include "CircularBuffer.h"
 
@@ -48,7 +48,7 @@ public:
       datum,
     }};
 
-    dev.Write(buf, buf.size());
+    dev.Write(&buf[0], buf.size());
   }
   
   void WriteSkaaApi(RegIndex reg, uint8_t destination, uint8_t* data, uint8_t len)
@@ -67,7 +67,7 @@ public:
       buf[i + 4] = data[i];
     }
 
-    dev.Write(buf, true_len + 4);
+    dev.Write(&buf[0], true_len + 4);
   }
   
   void RequestSkaaApi(RegIndex reg, uint8_t destination)
@@ -79,13 +79,13 @@ public:
       destination
     }};
 
-    dev.Write(buf, buf.size());
+    dev.Write(&buf[0], buf.size());
   }
 
 private:
   void Reset(void)
   {
-    rxBuffer_.FlushFromReader();
+    proc_buffer.FlushFromReader();
     rx_state = UARTState::IDLE;
   }
 
@@ -182,7 +182,7 @@ private:
 
     data[data_idx].len = proc_buffer.Pop();
     
-    for (uint16_t i = 0; i < len; i++) {
+    for (uint16_t i = 0; i < data[data_idx].len; i++) {
       data[data_idx].payload[i] = proc_buffer.Pop();
     }
     
@@ -197,7 +197,7 @@ private:
 
     data[data_idx].len = proc_buffer.Pop();
     
-    for (uint16_t i = 0; i < len; i++) {
+    for (uint16_t i = 0; i < data[data_idx].len; i++) {
       data[data_idx].payload[i] = proc_buffer.Pop();
     }
     

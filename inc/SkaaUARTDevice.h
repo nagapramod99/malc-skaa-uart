@@ -2,12 +2,15 @@
 #ifndef _SKAA_UART_DEVICE_
 #define _SKAA_UART_DEVICE_
 
-#include <cstdint.h>
+#include <cstdint>
 #include <errno.h>
 #include <fcntl.h> 
-#include <string.h>
+#include <string>
 #include <termios.h>
 #include <unistd.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <cstring>
 
 #include "CircularBuffer.h"
 

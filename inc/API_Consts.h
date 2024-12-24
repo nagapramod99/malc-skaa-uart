@@ -6,8 +6,6 @@
 #ifndef SKAA_COMMON_API_CONSTS_H
 #define SKAA_COMMON_API_CONSTS_H
 
-#include "ApiTypes.h"
-
 enum class RegIndex : std::size_t {
 hCMD = 0,
 hPLS = 1,
@@ -336,20 +334,5 @@ static inline constexpr std::size_t GetRegLen(void)
     reg == RegIndex::NadjaDebug ? 8 :
     0;
 }
-
-// API types that are simply an API index and a pointer into the reg array
-using api_t_i = generic_api_t<RegIndex, std::uint16_t>;
-using api_t = OriginTagger<api_t_i>;
-
-using api_loaded_t_i = generic_api_loaded_t<RegIndex, std::uint16_t, kMaxDataLength>;
-using api_loaded_t = OriginTagger<api_loaded_t_i>;
-using api_loaded_tagged_t = DestinationTagger<api_loaded_t_i>;
-
-using api_packed_t_i = generic_api_packed_t<RegIndex, kPackedDataSizeInWords>;
-using api_packed_t = OriginTagger<api_packed_t_i>;
-using api_packed_tagged_t = DestinationTagger<api_packed_t_i>;
-
-using api_data_t = api_packed_t::PackedDataTy;
-using api_unpacked_data_t = api_packed_t::UnpackedDataTy;
 
 #endif //SKAA_COMMON_API_CONSTS_H
