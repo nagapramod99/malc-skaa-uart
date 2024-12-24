@@ -13,9 +13,12 @@
 
 class SkaaUART {
 public:
-  SkaaUART() {}
+  SkaaUART() :
+    dev("tty0")
+  {}
+
   ~SkaaUART() {}
-  
+
   int CollectSkaaUARTApis(SkaaUartApi* data, uint16_t max_len)
   {
     int n = dev.Read(&rx_buffer[0], kRXSize);

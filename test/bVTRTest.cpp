@@ -7,7 +7,7 @@ int main(int argc, char* argv[])
   SkaaUART skaa_uart;
 
   static const uint8_t destination = 0xFF;
-  static const std::array<uint8_t, 1> data = {{0xA0}};
+  static std::array<uint8_t, 1> data = {{0xA0}};
 
   skaa_uart.WriteSkaaApi(
     RegIndex::bVTR, 
