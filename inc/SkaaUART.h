@@ -3,6 +3,7 @@
 #define _SKAA_UART_
 
 #include <array>
+#include <iostream>
 
 #include "CircularBuffer.h"
 
@@ -14,7 +15,7 @@
 class SkaaUART {
 public:
   SkaaUART() :
-    dev("tty0")
+    dev("/dev/ttyS2")
   {}
 
   ~SkaaUART() {}
@@ -39,10 +40,11 @@ public:
       timeout_counter--;
       if (!timeout_counter) {
         Reset();
-        return false;
+        return 0;
       }
     }
 
+    return idx;
   }
 
   void SendMalcCommand(MalcCommand cmd, uint8_t datum)

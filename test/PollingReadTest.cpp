@@ -3,7 +3,7 @@
 #include <array>
 
 static const uint8_t kNumReads = 10;
-static const std::array<SkaaUartApi, 32> uart_api_buf;
+static std::array<SkaaUartApi, 32> uart_api_buf = {{}};
 
 int main(int argc, char* argv[])
 {
