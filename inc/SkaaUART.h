@@ -89,7 +89,7 @@ public:
     }};
 
     for (uint8_t i = 0; i < true_len; i++) {
-      buf[i + 2] = api.data[i];
+      buf[i + 2] = api.payload[i];
     }
 
     dev.Write(&buf[0], true_len + 2);

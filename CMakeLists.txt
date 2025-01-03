@@ -14,9 +14,13 @@ set(kTestNameList
   "kReadTest"
 )
 
+find_package(PkgConfig REQUIRED)
+find_package(sdbus-c++ REQUIRED)
+
 #build the deamon
 add_executable(${kDaemonName} ${kProjSrc})
-target_include_directories(${kDaemonName} PUBLIC ${CMAKE_CURRENT_LIST_DIR}/inc/)
+target_include_directories(${kDaemonName} PUBLIC ${CMAKE_CURRENT_LIST_DIR}/inc/ ${CMAKE_CURRENT_LIST_DIR}/interface/)
+target_link_libraries(${kDaemonName} PRIVATE SDBusCpp::sdbus-c++)
 install(TARGETS ${kDaemonName} DESTINATION /usr/bin)
 
 

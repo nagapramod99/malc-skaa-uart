@@ -9,7 +9,7 @@
  *
  */
 
-#include "examplemanager-planet1-client-glue.h"
+#include "io-handle-glue-proxy.h"
 #include <sdbus-c++/sdbus-c++.h>
 #include <iostream>
 #include <thread>
