@@ -4,7 +4,7 @@
     <interface name="com.ee.malc.skaauart">
 
         <method name="SendCommand">
-            <arg name="data" type="r(yya(y))" direction="in" />
+            <arg name="data" type="(yyay)" direction="in" />
         </method>
 
     </interface>
