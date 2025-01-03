@@ -14,12 +14,6 @@ set(kTestNameList
   "kReadTest"
 )
 
-set(kTestSrcList
-  "skaa-uart-test-bvtr"
-  "skaa-uart-test-read"
-  "skaa-uart-test-malc"
-)
-
 #build the deamon
 add_executable(${kDaemonName} ${kProjSrc})
 target_include_directories(${kDaemonName} PUBLIC ${CMAKE_CURRENT_LIST_DIR}/inc/)
