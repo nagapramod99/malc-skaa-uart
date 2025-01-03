@@ -1,18 +1,17 @@
 
 
+#include <cstdint>
+#include <dbus/dbus.h>
+#include <stdio.h>
+#include <unistd.h>
+
 #include "SkaaUART.h"
 
-#include <unistd.h>
-#include <stdio.h>
-#include <cstdint>
+static const uint8_t kNumReads = 10;
+static std::array<SkaaUartApi, 32> uart_api_buf = {{}};
 
-// static const uint8_t kNumReads = 10;
-// static const std::array<SkaaUartApi, 32> uart_api_buf;
-
-int main(int argc, char* argv[])
+void init_daemon(void)
 {
-  SkaaUART skaa_uart;
-
   // change to the "/" directory
   int nochdir = 0;
 
@@ -25,12 +24,60 @@ int main(int argc, char* argv[])
     perror("daemon");
 
   // our process is now a daemon!
-  for(uint16_t i = 0; i < 10; i++) {
-    
-    // uint8_t num = skaa_uart.CollectSkaaUARTApis(&uart_api_buf, uart_api_buf.size());
+}
+
+bool should_exit(void)
+{
+  return false;
+}
+
+int main(int argc, char* argv[])
+{
+  SkaaUART skaa_uart;
+
+  init_daemon();
+
+  auto connection = sdbus::createSessionBusConnection();
+
+  sdbus::ServiceName service_name{"com.ee.malc.skaauart"};
+  sdbus::ObjectPath server_obj_path{"/com/ee/malc/skaauart/"}; // might need to remove last slash
+  connection->requestName(service_name);
+  
+  auto skaa_uart_sdbus_server = std::make_unique<SkaaUARTServer>(
+    *connection, 
+    server_obj_path,
+    skaa_uart
+  );
+
+  sdbus::ServiceName dest_service{"com.ee.malc.iohandle"};
+  sdbus::ObjectPath dest_obj_path{"/com/ee/malc/iohandle/"};
+  auto io_handle_proxy = std::make_unique<IOHandleProxy>(
+    *connection, 
+    std::move(dest_service), 
+    std::move(dest_obj_path)
+  );
+
+  connection->enterEventLoopAsync();
+  
+  while(true) {
+
+    uint8_t num = skaa_uart.CollectSkaaUARTApis(&uart_api_buf, uart_api_buf.size());
+
+    for (uint8_t api_idx = 0; api_idx < num; api_idx++) {
+      io_handle_proxy.OnSkaaUART(uart_api_buf[api_idx]);
+    }
+
+    if (should_exit()) {
+      break;
+    }
 
     sleep(1);
   }
+
+  skaa_uart_sdbus_server.reset();
+
+  connection->releaseName(service_name);
+  connection->leaveEventLoop();
 
   return 0;
 }

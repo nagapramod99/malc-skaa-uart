@@ -78,6 +78,23 @@ public:
     dev.Write(&buf[0], true_len + 4);
   }
   
+  void WriteRaw(SkaaUartApi& api)
+  {
+    static const uint8_t kMaxDataLen = 8;
+    uint8_t true_len = std::min(api.len, kMaxDataLen);
+
+    std::array<uint8_t, 12> buf = {{
+      static_cast<uint8_t>(api.cmd),
+      true_len,
+    }};
+
+    for (uint8_t i = 0; i < true_len; i++) {
+      buf[i + 2] = api.data[i];
+    }
+
+    dev.Write(&buf[0], true_len + 2);
+  }
+  
   void RequestSkaaApi(RegIndex reg, uint8_t destination)
   {
     std::array<uint8_t, 4> buf = {{
