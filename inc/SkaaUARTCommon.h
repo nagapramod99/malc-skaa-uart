@@ -11,6 +11,7 @@ enum class MalcCommand : uint8_t {
   STATUS_VBUS,
   STATUS_12V,
   STATUS_AMP_FAULT,
+  KNOB_EVENT,
 
   // APIs T113i -> X2
   SPH = 0x80,
