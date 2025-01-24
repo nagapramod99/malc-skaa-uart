@@ -15,7 +15,7 @@
 class SkaaUART {
 public:
   SkaaUART() :
-    dev("/dev/ttyS2")
+    dev("/dev/ttyS3")
   {}
 
   ~SkaaUART() {}
