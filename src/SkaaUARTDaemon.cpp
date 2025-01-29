@@ -7,7 +7,7 @@
 
 #include <sdbus-c++/sdbus-c++.h>
 #include "SkaaUART.h"
-#include "IoHandlerProxy.h"
+#include "IOHandlerProxy.h"
 #include "SkaaUARTAdaptor.h"
 
 static const uint8_t kNumReads = 10;
@@ -43,7 +43,7 @@ int main(int argc, char* argv[])
   auto connection = sdbus::createSystemBusConnection();
 
   sdbus::ServiceName service_name{com::ee::malc::skaauart_adaptor::INTERFACE_NAME};
-  sdbus::ObjectPath server_obj_path{"/com/ee/malc/skaauart"}; // might need to remove last slash
+  sdbus::ObjectPath server_obj_path{"/com/ee/malc/skaauart"};
   connection->requestName(service_name);
   
   
@@ -55,7 +55,7 @@ int main(int argc, char* argv[])
 
   sdbus::ServiceName dest_service{com::ee::malc::iohandler_proxy::INTERFACE_NAME};
   sdbus::ObjectPath dest_obj_path{"/com/ee/malc/iohandle"};
-  auto io_handler_proxy = IoHandlerProxy(
+  auto io_handler_proxy = IOHandlerProxy(
     *connection, 
     std::move(dest_service), 
     std::move(dest_obj_path)
@@ -73,7 +73,7 @@ int main(int argc, char* argv[])
     for (uint8_t api_idx = 0; api_idx < num; api_idx++) {
       auto& elem = uart_api_buf[api_idx];
       auto& payload = elem.payload;
-      IoHandlerProxy::CommandStructTy data = {
+      IOHandlerProxy::CommandStructTy data = {
         static_cast<uint8_t>(elem.cmd),
         static_cast<uint8_t>(elem.len),
         std::vector<uint8_t>(payload.begin(), payload.end())

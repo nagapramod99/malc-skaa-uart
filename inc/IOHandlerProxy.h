@@ -7,19 +7,19 @@
 
 #include "io-handler-proxy.h"
 
-class IoHandlerProxy final : public sdbus::ProxyInterfaces< com::ee::malc::iohandler_proxy >
+class IOHandlerProxy final : public sdbus::ProxyInterfaces< com::ee::malc::iohandler_proxy >
 {
 public:
 
   using CommandStructTy = sdbus::Struct<uint8_t, uint8_t, std::vector<uint8_t>>;
   
-  IoHandlerProxy(sdbus::IConnection& connection, sdbus::ServiceName destination, sdbus::ObjectPath path)
+  IOHandlerProxy(sdbus::IConnection& connection, sdbus::ServiceName destination, sdbus::ObjectPath path)
   : ProxyInterfaces(connection, std::move(destination), std::move(path))
   {
     registerProxy();
   }
 
-  ~IoHandlerProxy()
+  ~IOHandlerProxy()
   {
     unregisterProxy();
   }
