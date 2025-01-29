@@ -6,16 +6,15 @@
 #include <iostream>
 
 #include "CircularBuffer.h"
-
 #include "API_Consts.h"
+#include "MalcUARTDevice.h"
 
-#include "SkaaUARTDevice.h"
 #include "SkaaUARTCommon.h"
 
 class SkaaUART {
 public:
-  SkaaUART() :
-    dev("/dev/ttyS3")
+  SkaaUART(std::string dev_string) :
+    dev(dev_string, B115200, false)
   {}
 
   ~SkaaUART() {}
@@ -147,6 +146,7 @@ private:
         }
       }
     }
+    return false;
   }
 
   bool OnIdleRTL()
@@ -243,7 +243,7 @@ private:
   }
 
 private:
-  SkaaUARTDevice dev;
+  MalcUARTDevice dev;
   static const uint16_t kRXSize = 512;
 
   CircularBuffer<uint8_t, kMaxPayloadLen * 2> proc_buffer;

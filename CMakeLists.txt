@@ -17,19 +17,21 @@ set(kTestNameList
 
 find_package(PkgConfig REQUIRED)
 find_package(sdbus-c++ REQUIRED)
-
-
-# #build the deamon
-# add_executable(${kDaemonName} ${kProjSrc})
-# target_include_directories(${kDaemonName} PUBLIC ${CMAKE_CURRENT_LIST_DIR}/inc/ ${CMAKE_CURRENT_LIST_DIR}/interface/)
-# target_link_libraries(${kDaemonName} PRIVATE SDBusCpp::sdbus-c++)
-# install(TARGETS ${kDaemonName} DESTINATION /usr/bin)
-
+find_package(malc-common REQUIRED)
 
 add_library(${kLibName} SHARED ${CMAKE_CURRENT_LIST_DIR}/src/placeholder.cpp)
 target_include_directories(${kLibName} PUBLIC ${CMAKE_CURRENT_LIST_DIR}/inc/)
 file(GLOB kHeaderFiles "${CMAKE_CURRENT_LIST_DIR}/inc/*.h")
 set_target_properties(${kLibName} PROPERTIES PUBLIC_HEADER "${kHeaderFiles}")
+target_link_libraries(${kLibName} PUBLIC malc-common)
+
+
+#build the deamon
+add_executable(${kDaemonName} ${kProjSrc})
+target_include_directories(${kDaemonName} PUBLIC ${CMAKE_CURRENT_LIST_DIR}/inc/ ${CMAKE_CURRENT_LIST_DIR}/interface/)
+target_link_libraries(${kDaemonName} PRIVATE SDBusCpp::sdbus-c++ ${kLibName})
+install(TARGETS ${kDaemonName} DESTINATION /usr/bin)
+
 
 install(TARGETS ${kLibName} 
 	LIBRARY DESTINATION /usr/lib

@@ -7,7 +7,7 @@
 
 #include <sdbus-c++/sdbus-c++.h>
 #include "SkaaUART.h"
-#include "IoHandleClient.h"
+#include "IoHandlerProxy.h"
 #include "SkaaUARTAdaptor.h"
 
 static const uint8_t kNumReads = 10;
@@ -36,51 +36,62 @@ bool should_exit(void)
 
 int main(int argc, char* argv[])
 {
-  SkaaUART skaa_uart;
+  SkaaUART skaa_uart("/dev/ttyS3");
 
-  init_daemon();
+  // init_daemon();
 
-  // auto connection = sdbus::createSessionBusConnection();
+  auto connection = sdbus::createSystemBusConnection();
 
-  // sdbus::ServiceName service_name{com::ee::malc::skaauart::INTERFACE};
-  // sdbus::ObjectPath server_obj_path{"/com/ee/malc/skaauart/"}; // might need to remove last slash
-  // connection->requestName(service_name);
+  sdbus::ServiceName service_name{com::ee::malc::skaauart_adaptor::INTERFACE_NAME};
+  sdbus::ObjectPath server_obj_path{"/com/ee/malc/skaauart"}; // might need to remove last slash
+  connection->requestName(service_name);
   
-  // auto skaa_uart_sdbus_server = std::make_unique<SkaaUARTAdaptor>(
-  //   *connection, 
-  //   server_obj_path,
-  //   skaa_uart
-  // );
+  
+  auto skaa_uart_sdbus_server = std::make_unique<SkaaUARTAdaptor>(
+    *connection, 
+    server_obj_path,
+    skaa_uart
+  );
 
-  // sdbus::ServiceName dest_service{com::ee::malc::iohandle::INTERFACE};
-  // sdbus::ObjectPath dest_obj_path{"/com/ee/malc/iohandle/"};
-  // auto io_handle_proxy = std::make_unique<IOHandleProxy>(
-  //   *connection, 
-  //   std::move(dest_service), 
-  //   std::move(dest_obj_path)
-  // );
+  sdbus::ServiceName dest_service{com::ee::malc::iohandler_proxy::INTERFACE_NAME};
+  sdbus::ObjectPath dest_obj_path{"/com/ee/malc/iohandle"};
+  auto io_handler_proxy = IoHandlerProxy(
+    *connection, 
+    std::move(dest_service), 
+    std::move(dest_obj_path)
+  );
 
-  // connection->enterEventLoopAsync();
+  connection->enterEventLoopAsync();
 
-  // while(true) {
+    std::cout << "entering loop\n";
+  while(true) {
 
-  //   uint8_t num = skaa_uart.CollectSkaaUARTApis(&uart_api_buf[0], uart_api_buf.size());
+    std::cout << "loop...\n";
 
-  //   for (uint8_t api_idx = 0; api_idx < num; api_idx++) {
-  //     io_handle_proxy.OnSkaaUART(uart_api_buf[api_idx]);
-  //   }
+    uint8_t num = skaa_uart.CollectSkaaUARTApis(&uart_api_buf[0], uart_api_buf.size());
 
-  //   if (should_exit()) {
-  //     break;
-  //   }
+    for (uint8_t api_idx = 0; api_idx < num; api_idx++) {
+      auto& elem = uart_api_buf[api_idx];
+      auto& payload = elem.payload;
+      IoHandlerProxy::CommandStructTy data = {
+        static_cast<uint8_t>(elem.cmd),
+        static_cast<uint8_t>(elem.len),
+        std::vector<uint8_t>(payload.begin(), payload.end())
+      };
+      io_handler_proxy.OnSkaaUART(data);
+    }
 
-  //   sleep(1);
-  // }
+    if (should_exit()) {
+      break;
+    }
 
-  // skaa_uart_sdbus_server.reset();
+    sleep(1);
+  }
 
-  // connection->releaseName(service_name);
-  // connection->leaveEventLoop();
+  skaa_uart_sdbus_server.reset();
+
+  connection->releaseName(service_name);
+  connection->leaveEventLoop();
 
   return 0;
 }

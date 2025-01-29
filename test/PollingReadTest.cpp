@@ -7,7 +7,7 @@ static std::array<SkaaUartApi, 32> uart_api_buf = {{}};
 
 int main(int argc, char* argv[])
 {
-  SkaaUART skaa_uart;
+  SkaaUART skaa_uart("/dev/ttyS3");
 
   for (uint8_t i = 0; i < kNumReads; i++) {
 
