@@ -5,6 +5,10 @@ set(kProjSrc ${CMAKE_CURRENT_LIST_DIR}/src/SkaaUARTDaemon.cpp)
 set(kDaemonName "skaa-uartd")
 set(kLibName "skaa-uart")
 
+set(kBinLocation /usr/bin)
+set(kLibLocation /usr/lib/malc)
+set(kIncludeLocation /usr/include/malc)
+
 set(kbVTRTest "skaa-uart-test-bvtr" "bVTRTest.cpp")
 set(kMalcTest "skaa-uart-test-malc" "MalcCommandTest.cpp")
 set(kReadTest "skaa-uart-test-read" "PollingReadTest.cpp")
@@ -30,12 +34,13 @@ target_link_libraries(${kLibName} PUBLIC malc-common)
 add_executable(${kDaemonName} ${kProjSrc})
 target_include_directories(${kDaemonName} PUBLIC ${CMAKE_CURRENT_LIST_DIR}/inc/ ${CMAKE_CURRENT_LIST_DIR}/interface/)
 target_link_libraries(${kDaemonName} PRIVATE SDBusCpp::sdbus-c++ ${kLibName})
-install(TARGETS ${kDaemonName} DESTINATION /usr/bin)
+install(TARGETS ${kDaemonName} DESTINATION ${kBinLocation})
 
 
 install(TARGETS ${kLibName} 
-	LIBRARY DESTINATION /usr/lib
-	PUBLIC_HEADER DESTINATION /usr/include/skaa-uart)
+	LIBRARY DESTINATION ${kLibLocation}
+	PUBLIC_HEADER DESTINATION ${kIncludeLocation}
+)
 
 
 #build the tests
@@ -45,6 +50,6 @@ foreach (test_var_name ${kTestNameList})
 
     add_executable(${test_name} ${CMAKE_CURRENT_LIST_DIR}/test/${test_src})
     target_include_directories(${test_name} PUBLIC ${CMAKE_CURRENT_LIST_DIR}/inc/)
-    install(TARGETS ${test_name} DESTINATION /usr/bin)
+    install(TARGETS ${test_name} DESTINATION ${kBinLocation})
 endforeach()
 
