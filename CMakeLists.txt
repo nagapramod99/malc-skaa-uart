@@ -34,6 +34,7 @@ target_link_libraries(${kLibName} PUBLIC malc-common)
 add_executable(${kDaemonName} ${kProjSrc})
 target_include_directories(${kDaemonName} PUBLIC ${CMAKE_CURRENT_LIST_DIR}/inc/ ${CMAKE_CURRENT_LIST_DIR}/interface/)
 target_link_libraries(${kDaemonName} PRIVATE SDBusCpp::sdbus-c++ ${kLibName})
+target_compile_features(${kDaemonName} PRIVATE cxx_std_17)
 install(TARGETS ${kDaemonName} DESTINATION ${kBinLocation})
 
 
