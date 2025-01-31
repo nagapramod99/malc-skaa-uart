@@ -6,8 +6,8 @@ set(kDaemonName "skaa-uartd")
 set(kLibName "skaa-uart")
 
 set(kBinLocation /usr/bin)
-set(kLibLocation /usr/lib/malc)
-set(kIncludeLocation /usr/include/malc)
+set(kLibInstallLocation /usr/lib/malc)
+set(kIncludeInstallLocation /usr/include/malc)
 
 set(kbVTRTest "skaa-uart-test-bvtr" "bVTRTest.cpp")
 set(kMalcTest "skaa-uart-test-malc" "MalcCommandTest.cpp")
@@ -39,8 +39,8 @@ install(TARGETS ${kDaemonName} DESTINATION ${kBinLocation})
 
 
 install(TARGETS ${kLibName} 
-	LIBRARY DESTINATION ${kLibLocation}
-	PUBLIC_HEADER DESTINATION ${kIncludeLocation}
+	LIBRARY DESTINATION ${kLibInstallLocation}
+	PUBLIC_HEADER DESTINATION ${kIncludeInstallLocation}
 )
 
 
