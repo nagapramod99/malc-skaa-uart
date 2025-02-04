@@ -1,0 +1,14 @@
+#=============================================================================
+# Copyright 2015 Eleven Engineering Inc.
+#
+# Distributed under the OSI-approved BSD License.
+#
+# This software is distributed WITHOUT ANY WARRANTY; without even the
+# implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#=============================================================================
+# Provides the following variables:
+# malc-common_INCLUDE_DIRS - Directories containing all of the headers
+#=============================================================================
+
+@PACKAGE_INIT@
+include( "${CMAKE_CURRENT_LIST_DIR}/${kLibName}Targets.cmake" )
