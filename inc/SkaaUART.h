@@ -19,7 +19,7 @@ public:
 
   ~SkaaUART() {}
 
-  int CollectSkaaUARTApis(SkaaUartApi* data, uint16_t max_len)
+  int Collect(SkaaUARTTransaction* data, uint16_t max_len)
   {
     int n = dev.Read(&rx_buffer[0], kRXSize);
 
@@ -77,7 +77,7 @@ public:
     dev.Write(&buf[0], true_len + 4);
   }
   
-  void WriteRaw(SkaaUartApi& api)
+  void WriteRaw(SkaaUARTTransaction& api)
   {
     static const uint8_t kMaxDataLen = 8;
     uint8_t true_len = std::min(api.len, kMaxDataLen);
@@ -113,7 +113,7 @@ private:
     rx_state = UARTState::IDLE;
   }
 
-  bool ProcessRX(SkaaUartApi* data, uint16_t data_idx)
+  bool ProcessRX(SkaaUARTTransaction* data, uint16_t data_idx)
   {
     // UART interface state machine. If a complete request has not yet been
     // received, we can bail and resume where we left off in the next slice.
@@ -175,7 +175,7 @@ private:
     return true;
   }
 
-  bool OnACK(SkaaUartApi*, uint16_t)
+  bool OnACK(SkaaUARTTransaction*, uint16_t)
   {
     uint8_t len = proc_buffer.Pop();
     
@@ -188,7 +188,7 @@ private:
     return false;
   }
 
-  bool OnNACK(SkaaUartApi*, uint16_t)
+  bool OnNACK(SkaaUARTTransaction*, uint16_t)
   {
     uint8_t len = proc_buffer.Pop();
     
@@ -201,7 +201,7 @@ private:
     return false;
   }
 
-  bool OnMalcCmd(SkaaUartApi* data, uint16_t data_idx)
+  bool OnMalcCmd(SkaaUARTTransaction* data, uint16_t data_idx)
   {
     data[data_idx].cmd = UARTCommand::MALC_CMD_TO_MPU;
 
@@ -216,7 +216,7 @@ private:
     return true;
   }
 
-  bool OnRequestResponse(SkaaUartApi* data, uint16_t data_idx)
+  bool OnRequestResponse(SkaaUARTTransaction* data, uint16_t data_idx)
   {
     data[data_idx].cmd = UARTCommand::REQ_RESPONSE;
 

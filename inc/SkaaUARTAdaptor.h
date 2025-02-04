@@ -7,7 +7,7 @@
 
 #include "skaa-uart-adaptor.h"
 
-using sdbus::ObjectPath;
+#include "SkaaUARTApp.h"
 
 class SkaaUARTAdaptor final : 
   public sdbus::AdaptorInterfaces< 
@@ -19,9 +19,9 @@ class SkaaUARTAdaptor final :
 public:
   using CommandStructTy = sdbus::Struct<uint8_t, uint8_t, std::vector<uint8_t>>;
 
-  SkaaUARTAdaptor(sdbus::IConnection& connection, sdbus::ObjectPath path, SkaaUART& skaa_uart_) : 
+  SkaaUARTAdaptor(sdbus::IConnection& connection, sdbus::ObjectPath path, SkaaUARTApp& app) : 
     AdaptorInterfaces(connection, std::move(path)),
-    skaa_uart(skaa_uart_)
+    skaa_uart_app(app)
   {
     registerAdaptor();
   }
@@ -30,24 +30,144 @@ public:
   {
     unregisterAdaptor();
   }
-
-  void SendCommand(const CommandStructTy& my_struct)
+  
+  void Notify(const NotifyType& api) override final
   {
-    SkaaUartApi api {
-      .cmd = static_cast<UARTCommand>(std::get<0>(my_struct)),
-      .len = std::get<1>(my_struct),
+    Process(api);
+  }
+
+  void Process(const MalcAPI& api)
+  {
+    const uint8_t origin = std::get<0>(api.origin);
+    if (origin == API::Origin::SKAA) {
+      return;
+    }
+
+    switch (api.access_type) {
+      case API::AccessType::GET: {
+        HandleGet(api);
+      } break;
+      case API::AccessType::SET: {
+        HandleSet(api);
+      } break;
+      case API::AccessType::EVENT: {
+        HandleEvent(api);
+      } break;
+    }
+
+  }
+
+  void SendCommand(const CommandStructTy& incoming_data)
+  {
+    SkaaUARTTransaction api {
+      .cmd = static_cast<UARTCommand>(std::get<0>(incoming_data)),
+      .len = std::get<1>(incoming_data),
     };
 
     for (uint8_t i = 0; i < api.len; i++) {
-      api.payload[i] = std::get<2>(my_struct)[i];
+      api.payload[i] = std::get<2>(incoming_data)[i];
     }
 
-    skaa_uart.WriteRaw(api);
+    uint8_t command_byte = std::get<0>(incoming_data);
+    uint8_t length_byte = std::get<1>(incoming_data);
+    std::vector<uint8_t> payload = std::get<2>(incoming_data);
+
+    std::cout << "RX from IO Handler:\n";
+    std::cout << "  CMD=" << std::to_string(command_byte) << '\n';
+    std::cout << "  LEN=" << std::to_string(length_byte) << '\n';
+
+    std::cout << "  PAYLOAD=";
+    for (auto elem : payload) {
+      std::cout << std::to_string(elem) << ' ';
+    }
+    std::cout << '\n';
+    skaa_uart_app.uart.WriteRaw(api);
+  }
+
+private:
+
+  void HandleGet(const MalcAPI& api)
+  {
+    switch (api.category) {
+      case API::Category::POWER: {
+        GetPowerAPI(api);
+      } break;
+      case API::Category::SKAA: {
+        GetSkaaAPI(api);
+      } break;
+    }
+  }
+
+  void HandleSet(const MalcAPI& api)
+  {
+    switch (api.category) {
+      case API::Category::POWER: {
+        SetPowerAPI(api);
+      } break;
+      case API::Category::SKAA: {
+        SetSkaaAPI(api);
+      } break;
+    }
+  }
+
+  void HandleEvent(const MalcAPI& api)
+  {
+    switch (api.category) {
+      case API::Category::AUDIO: {
+        HandleAudioEvent(api);
+      } break;
+    }
+  }
+
+  void GetPowerAPI(const MalcAPI& api)
+  {
+    switch (api.index) {
+      case Power::APIIndex::VOLTAGE_STATUS: {
+      } break;
+      case Power::APIIndex::POWER_ENABLE: {
+      } break;
+    }
+  }
+
+  void GetSkaaAPI(const MalcAPI& api)
+  {
+    switch (api.index) {
+      case Skaa::APIIndex::SAGE_MODE: {
+      } break;
+      case Skaa::APIIndex::SKAA_API: {
+        RegIndex reg = static_cast<RegIndex>(api.payload[0]);
+        uint8_t destination = api.payload[1];
+        skaa_uart_app.uart.RequestSkaaApi(reg, destination);
+      } break;
+    }
+  }
+
+  void SetPowerAPI(const MalcAPI& api)
+  {
+    switch (api.index) {
+      case Power::APIIndex::VOLTAGE_STATUS: {
+      } break;
+      case Power::APIIndex::POWER_ENABLE: {
+      } break;
+    }
+  }
+
+  void SetSkaaAPI(const MalcAPI& api)
+  {
+    switch (api.index) {
+      case Skaa::APIIndex::SAGE_MODE: {
+      } break;
+      case Skaa::APIIndex::SKAA_API: {
+        RegIndex reg = static_cast<RegIndex>(api.payload[0]);
+        uint8_t destination = api.payload[1];
+        skaa_uart_app.uart.WriteSkaaApi(reg, destination, &api.payload[2], 8);
+      } break;
+    }
   }
 
 
 private:
-  SkaaUART& skaa_uart;
+  SkaaUARTApp& skaa_uart_app;
 };
 
 #endif // SKAA_UART_ADAPTOR_

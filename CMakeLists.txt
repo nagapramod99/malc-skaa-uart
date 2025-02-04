@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22)
 project(t113-skaa-uart-driver)
 
 set(kProjSrc ${CMAKE_CURRENT_LIST_DIR}/src/SkaaUARTDaemon.cpp)
-set(kDaemonName "skaa-uartd")
+set(kDaemonName "malc-skaa-uartd")
 set(kLibName "skaa-uart")
 
 set(kBinLocation /usr/bin)
