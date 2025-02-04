@@ -60,6 +60,7 @@ install(
     PUBLIC_HEADER DESTINATION ${kIncludeLocation} # Not sure if necessary, leaving in for safety
 )
 
+
 # Build and install tests
 foreach (test_var_name ${kTestNameList})
     list(GET ${test_var_name} 0 test_name)
@@ -67,6 +68,7 @@ foreach (test_var_name ${kTestNameList})
 
     add_executable(${test_name} ${CMAKE_CURRENT_LIST_DIR}/test/${test_src})
     target_include_directories(${test_name} PUBLIC ${CMAKE_CURRENT_LIST_DIR}/inc/)
+    target_link_libraries(${test_name} PRIVATE ${kLibName})
     install(TARGETS ${test_name} DESTINATION ${kBinLocation})
 endforeach()
 
