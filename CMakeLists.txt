@@ -60,6 +60,11 @@ install(
     PUBLIC_HEADER DESTINATION ${kIncludeLocation} # Not sure if necessary, leaving in for safety
 )
 
+install(
+    EXPORT ${kLibName}Config
+    NAMESPACE ${kLibName}::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${kLibName}
+)
 
 # Build and install tests
 foreach (test_var_name ${kTestNameList})
