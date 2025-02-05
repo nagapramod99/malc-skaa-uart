@@ -125,7 +125,53 @@ private:
 
   void UpdateVoltageStatus(uint8_t voltage_index, uint8_t new_value)
   {
+    if (voltage_index >= voltage.size()) {
+      return;
+    }
+
     voltage[voltage_index] = new_value;
+  }
+
+  void SetSageMode(uint8_t new_mode)
+  {
+    switch (new_mode) {
+      case SageMode::RX:
+      case SageMode::TX: {
+        uint8_t prev_mode = mode;
+        mode = new_mode;
+        RegIndex reg = (mode == SageMode::TX) ? RegIndex::gRES : RegIndex::nRES;
+        uart.WriteSkaaApi(reg, 0xE0, &mode, 1);
+      } break;
+      default: break;
+    }
+  }
+
+  void SetPowerEnable(uint8_t enable_index, bool enabled)
+  {
+    if (enable_index >= enable.size()) {
+      return;
+    }
+    
+    enable[enable_index] = enabled;
+
+    uint8_t malc_cmd = 0x00;
+
+    switch (enable_index) {
+      case Power::Enable::PWR_EN:
+        malc_cmd = (uint8_t)MalcCommand::SPH
+        break;
+      case Power::Enable::REM_EN:
+        malc_cmd = (uint8_t)MalcCommand::SPH
+        break;
+    }
+
+    SkaaUARTTransaction api;
+      .cmd = UARTCommand::MALC_CMD_TO_X2,
+      .len = 2,
+      .payload
+    };
+
+    uart.WriteRaw(reg, 0xE0, &mode, 1);
   }
 
   void NotifyVoltageStatus(uint8_t voltage_index)
@@ -143,10 +189,26 @@ private:
     );
   }
 
+
+  void NotifySageMode(void)
+  {
+    io_proxy.Push(
+      API::AccessType::SET,
+      {API::Origin::SAGE, ""},
+      {API::Destination::ALL, ""},
+      API::Category::SKAA,
+      Skaa::APIIndex::SAGE_MODE,
+      {
+        mode
+      }
+    );
+  }
+
 public:
   SkaaUART uart;
   IOHandlerProxy& io_proxy;
 
+  std::array<bool, Power::Enable::NUM_ENABLES> enable;
   std::array<uint8_t, Power::Voltage::NUM_VOLTAGES> voltage;
 
   SageMode mode = SageMode::Uninitialized;

@@ -123,6 +123,8 @@ private:
   {
     switch (api.index) {
       case Power::APIIndex::VOLTAGE_STATUS: {
+        uint8_t voltage_index = api.payload[0]
+        skaa_uart_app.NotifyVoltageStatus(voltage_index);
       } break;
       case Power::APIIndex::POWER_ENABLE: {
       } break;
@@ -133,6 +135,7 @@ private:
   {
     switch (api.index) {
       case Skaa::APIIndex::SAGE_MODE: {
+        skaa_uart_app.NotifySageMode();
       } break;
       case Skaa::APIIndex::SKAA_API: {
         RegIndex reg = static_cast<RegIndex>(api.payload[0]);
@@ -146,8 +149,12 @@ private:
   {
     switch (api.index) {
       case Power::APIIndex::VOLTAGE_STATUS: {
+        // these aren't settable
       } break;
       case Power::APIIndex::POWER_ENABLE: {
+        uint8_t power_index = api.payload[0];
+        bool enabled = api.payload[1];
+        skaa_uart_app.SetPowerEnable(power_index, enabled);
       } break;
     }
   }
@@ -156,6 +163,7 @@ private:
   {
     switch (api.index) {
       case Skaa::APIIndex::SAGE_MODE: {
+        skaa_uart_app.SetSageMode(api.payload[0]);
       } break;
       case Skaa::APIIndex::SKAA_API: {
         RegIndex reg = static_cast<RegIndex>(api.payload[0]);
