@@ -5,6 +5,7 @@
 #include <memory>
 #include <sdbus-c++/sdbus-c++.h>
 
+#include "MalcAPI.h"
 #include "skaa-uart-adaptor.h"
 
 #include "SkaaUARTApp.h"
@@ -39,7 +40,7 @@ public:
   void Process(const MalcAPI& api)
   {
     const uint8_t origin = std::get<0>(api.origin);
-    if (origin == API::Origin::SKAA) {
+    if (origin == API::Origin::SAGE) {
       return;
     }
 
@@ -123,7 +124,7 @@ private:
   {
     switch (api.index) {
       case Power::APIIndex::VOLTAGE_STATUS: {
-        uint8_t voltage_index = api.payload[0]
+        uint8_t voltage_index = api.payload[0];
         skaa_uart_app.NotifyVoltageStatus(voltage_index);
       } break;
       case Power::APIIndex::POWER_ENABLE: {
@@ -163,7 +164,7 @@ private:
   {
     switch (api.index) {
       case Skaa::APIIndex::SAGE_MODE: {
-        skaa_uart_app.SetSageMode(api.payload[0]);
+        skaa_uart_app.SetSageMode(static_cast<SageMode>(api.payload[0]));
       } break;
       case Skaa::APIIndex::SKAA_API: {
         RegIndex reg = static_cast<RegIndex>(api.payload[0]);
@@ -171,6 +172,31 @@ private:
         skaa_uart_app.uart.WriteSkaaApi(reg, destination, &api.payload[2], 8);
       } break;
     }
+  }
+
+  void HandleAudioEvent(const MalcAPI& api)
+  {
+    switch (api.index) {
+      case Audio::APIIndex::PLAY: {
+        SendSkaaHostCommand(Skaa::HostCommand::PlayPause);
+      } break;
+      case Audio::APIIndex::PAUSE: {
+        SendSkaaHostCommand(Skaa::HostCommand::PlayPause);
+      } break;
+      case Audio::APIIndex::NEXT: {
+        SendSkaaHostCommand(Skaa::HostCommand::NextTrack);
+      } break;
+      case Audio::APIIndex::PREV: {
+        SendSkaaHostCommand(Skaa::HostCommand::PreviousTrack);
+      } break;
+    }
+  }
+
+  void SendSkaaHostCommand(const uint8_t host_cmd)
+  {
+    RegIndex reg = RegIndex::hCMD;
+    uint8_t destination = 0xE0;
+    skaa_uart_app.uart.WriteSkaaApi(reg, destination, &host_cmd, 1);
   }
 
 

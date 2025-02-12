@@ -46,19 +46,20 @@ public:
     return idx;
   }
 
-  void SendMalcCommand(MalcCommand cmd, uint8_t datum)
+  void SendMalcCommand(MalcCommand cmd, uint8_t data0, uint8_t data1)
   {
-    std::array<uint8_t, 4> buf = {{
+    std::array<uint8_t, 5> buf = {{
       static_cast<uint8_t>(UARTCommand::MALC_CMD_TO_X2),
       2,
       static_cast<uint8_t>(cmd),
-      datum,
+      data0,
+      data1
     }};
 
     dev.Write(&buf[0], buf.size());
   }
   
-  void WriteSkaaApi(RegIndex reg, uint8_t destination, uint8_t* data, uint8_t len)
+  void WriteSkaaApi(RegIndex reg, uint8_t destination, const uint8_t* data, uint8_t len)
   {
     static const uint8_t kMaxDataLen = 8;
     uint8_t true_len = std::min(len, kMaxDataLen);

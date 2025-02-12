@@ -8,8 +8,9 @@ int main(int argc, char* argv[])
   SkaaUART skaa_uart("/dev/ttyS3");
 
   skaa_uart.SendMalcCommand(
-    MalcCommand::SPH, 
-    0
+    MalcCommand::SET_EN, 
+    Power::Enable::PWR_EN,
+    1
   );
 
   return 0;
