@@ -19,6 +19,8 @@ void sigint_handler(int dummy)
 
 void init_daemon(void)
 {
+  signal(SIGINT, sigint_handler);
+
   // change to the "/" directory
   int nochdir = 0;
 
