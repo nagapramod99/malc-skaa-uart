@@ -1,8 +1,7 @@
-
-
 #include <cstdint>
 #include <stdio.h>
 #include <unistd.h>
+#include <signal.h>
 
 #include <sdbus-c++/sdbus-c++.h>
 
@@ -11,6 +10,12 @@
 #include "SkaaUARTAdaptor.h"
 
 static const uint8_t kNumReads = 10;
+static bool kill_daemon = false;
+
+void sigint_handler(int dummy)
+{
+    kill_daemon = true;
+}
 
 void init_daemon(void)
 {
@@ -30,7 +35,7 @@ void init_daemon(void)
 
 bool should_exit(void)
 {
-  return false;
+  return kill_daemon;
 }
 
 int main(int argc, char* argv[])
