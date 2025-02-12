@@ -152,9 +152,9 @@ private:
         io_proxy.Notify({
           API::AccessType::EVENT,
           {API::Origin::SAGE, ""},
-          {API::Destination::UI, ""},
-          API::Category::UI,
-          UI::APIIndex::BUTTON,
+          {API::Destination::DISPLAY, ""},
+          API::Category::DISPLAY,
+          Display::APIIndex::BUTTON,
           std::vector<uint8_t>({
             data0,
             data1
@@ -165,9 +165,9 @@ private:
         io_proxy.Notify({
           API::AccessType::EVENT,
           {API::Origin::SAGE, ""},
-          {API::Destination::UI, ""},
-          API::Category::UI,
-          UI::APIIndex::KNOB,
+          {API::Destination::DISPLAY, ""},
+          API::Category::DISPLAY,
+          Display::APIIndex::KNOB,
           {
             data0
           }
