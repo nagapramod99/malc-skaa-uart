@@ -43,7 +43,7 @@ bool should_exit(void)
 int main(int argc, char* argv[])
 {
 
-  // init_daemon();
+  init_daemon();
 
   auto connection = sdbus::createSystemBusConnection();
 
@@ -80,7 +80,7 @@ int main(int argc, char* argv[])
       break;
     }
 
-    sleep(1);
+    usleep(5);
   }
 
   skaa_uart_sdbus_adaptor.reset();
