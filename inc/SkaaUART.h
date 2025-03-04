@@ -19,7 +19,7 @@ public:
 
   ~SkaaUART() {}
 
-  int CollectSkaaUARTApis(SkaaUartApi* data, uint16_t max_len)
+  int Collect(SkaaUARTTransaction* data, uint16_t max_len)
   {
     int n = dev.Read(&rx_buffer[0], kRXSize);
 
@@ -46,19 +46,20 @@ public:
     return idx;
   }
 
-  void SendMalcCommand(MalcCommand cmd, uint8_t datum)
+  void SendMalcCommand(MalcCommand cmd, uint8_t data0, uint8_t data1)
   {
-    std::array<uint8_t, 4> buf = {{
+    std::array<uint8_t, 5> buf = {{
       static_cast<uint8_t>(UARTCommand::MALC_CMD_TO_X2),
       2,
       static_cast<uint8_t>(cmd),
-      datum,
+      data0,
+      data1
     }};
 
     dev.Write(&buf[0], buf.size());
   }
   
-  void WriteSkaaApi(RegIndex reg, uint8_t destination, uint8_t* data, uint8_t len)
+  void WriteSkaaApi(RegIndex reg, uint8_t destination, const uint8_t* data, uint8_t len)
   {
     static const uint8_t kMaxDataLen = 8;
     uint8_t true_len = std::min(len, kMaxDataLen);
@@ -77,7 +78,7 @@ public:
     dev.Write(&buf[0], true_len + 4);
   }
   
-  void WriteRaw(SkaaUartApi& api)
+  void WriteRaw(SkaaUARTTransaction& api)
   {
     static const uint8_t kMaxDataLen = 8;
     uint8_t true_len = std::min(api.len, kMaxDataLen);
@@ -113,7 +114,7 @@ private:
     rx_state = UARTState::IDLE;
   }
 
-  bool ProcessRX(SkaaUartApi* data, uint16_t data_idx)
+  bool ProcessRX(SkaaUARTTransaction* data, uint16_t data_idx)
   {
     // UART interface state machine. If a complete request has not yet been
     // received, we can bail and resume where we left off in the next slice.
@@ -175,7 +176,7 @@ private:
     return true;
   }
 
-  bool OnACK(SkaaUartApi*, uint16_t)
+  bool OnACK(SkaaUARTTransaction*, uint16_t)
   {
     uint8_t len = proc_buffer.Pop();
     
@@ -188,7 +189,7 @@ private:
     return false;
   }
 
-  bool OnNACK(SkaaUartApi*, uint16_t)
+  bool OnNACK(SkaaUARTTransaction*, uint16_t)
   {
     uint8_t len = proc_buffer.Pop();
     
@@ -201,7 +202,7 @@ private:
     return false;
   }
 
-  bool OnMalcCmd(SkaaUartApi* data, uint16_t data_idx)
+  bool OnMalcCmd(SkaaUARTTransaction* data, uint16_t data_idx)
   {
     data[data_idx].cmd = UARTCommand::MALC_CMD_TO_MPU;
 
@@ -216,7 +217,7 @@ private:
     return true;
   }
 
-  bool OnRequestResponse(SkaaUartApi* data, uint16_t data_idx)
+  bool OnRequestResponse(SkaaUARTTransaction* data, uint16_t data_idx)
   {
     data[data_idx].cmd = UARTCommand::REQ_RESPONSE;
 

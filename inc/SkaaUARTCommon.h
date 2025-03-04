@@ -4,19 +4,23 @@
 
 #include <cstdint>
 
+#include "APIDefs.h"
+
+enum class SageMode : uint8_t {
+  RX = 0,
+  TX = 1,
+  Uninitialized = 2
+};
+
 enum class MalcCommand : uint8_t {
   // APIs X2 -> T113i
-  BUTTON_SHORT_PRESS = 0x00,
-  BUTTON_LONG_PRESS,
-  STATUS_VBUS,
-  STATUS_12V,
-  STATUS_AMP_FAULT,
+  BUTTON_PRESS = 0x00,
   KNOB_EVENT,
+  STATUS_VOLTAGE,
+  STATUS_AMP_FAULT,
 
   // APIs T113i -> X2
-  SPH = 0x80,
-  REM_EN,
-  AMP_EN
+  SET_EN = 0x80,
 };
 
 enum class UARTState : uint8_t {
@@ -39,11 +43,12 @@ enum class UARTCommand : uint8_t {
 
 static const uint8_t kMaxPayloadLen = 16;
 
-struct SkaaUartApi {
+struct SkaaUARTTransaction {
   UARTCommand cmd;
   uint8_t len;
   std::array<uint8_t, kMaxPayloadLen> payload;
 };
+
 
 
 #endif // _SKAA_UART_COMMON_
