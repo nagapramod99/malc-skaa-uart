@@ -9,6 +9,7 @@
 #include "APIDefs.h"
 #include "CircularBuffer.h"
 #include "MalcUARTDevice.h"
+#include "MalcLog.h"
 
 #include "SkaaUARTCommon.h"
 
@@ -20,7 +21,9 @@ public:
   SkaaUARTApp(IOHandlerProxy& io_proxy_) :
     uart("/dev/ttyS3"),
     io_proxy(io_proxy_)
-  {}
+  {
+    malcLog(MALC_LOG_DEBUG, "Initializing SkaaUARTApp");
+  }
 
   ~SkaaUARTApp() {}
 
@@ -54,6 +57,7 @@ public:
       case SageMode::RX:
       case SageMode::TX: {
         RegIndex reg = (mode == SageMode::TX) ? RegIndex::gRES : RegIndex::nRES;
+        malcLog(MALC_LOG_DEBUG, "Setting Sage Mode -> mode: " + std::to_string((uint8_t)mode));
         uart.WriteSkaaApi(reg, 0xE0, (uint8_t*)&mode, 1);
       } break;
       default: break;
@@ -76,37 +80,48 @@ public:
     api.payload[0] = (uint8_t)MalcCommand::SET_EN;
     api.payload[1] = enabled;
 
+    malcLog(MALC_LOG_DEBUG, "Sending Power Enable API -> enable_index: " + std::to_string(enable_index) + " enabled: " + std::to_string(enabled));
     uart.WriteRaw(api);
   }
 
   void NotifyVoltageStatus(uint8_t voltage_index)
   {
-    io_proxy.Notify({
-      API::AccessType::SET,
-      {API::Origin::SAGE, ""},
-      {API::Destination::ALL, ""},
-      API::Category::POWER,
-      Power::APIIndex::VOLTAGE_STATUS,
-      {
-        voltage_index,
-        voltage[voltage_index]
-      }
-    });
+    malcLog(MALC_LOG_DEBUG, "Notifying Voltage Status -> voltage_index: " + std::to_string(voltage_index) + " value: " + std::to_string(voltage[voltage_index]));
+    try {
+      io_proxy.Notify({
+        API::AccessType::SET,
+        {API::Origin::SAGE, ""},
+        {API::Destination::ALL, ""},
+        API::Category::POWER,
+        Power::APIIndex::VOLTAGE_STATUS,
+        {
+          voltage_index,
+          voltage[voltage_index]
+        }
+      });
+    } catch (const sdbus::Error& e) {
+      malcLog(MALC_LOG_ERROR, e.what());
+    }
   }
 
 
   void NotifySageMode(void)
   {
-    io_proxy.Notify({
-      API::AccessType::SET,
-      {API::Origin::SAGE, ""},
-      {API::Destination::ALL, ""},
-      API::Category::SKAA,
-      Skaa::APIIndex::SAGE_MODE,
-      {
-        (uint8_t)mode
-      }
-    });
+    malcLog(MALC_LOG_DEBUG, "Notifying Sage Mode -> mode: " + std::to_string((uint8_t)mode));
+    try {
+      io_proxy.Notify({
+        API::AccessType::SET,
+        {API::Origin::SAGE, ""},
+        {API::Destination::ALL, ""},
+        API::Category::SKAA,
+        Skaa::APIIndex::SAGE_MODE,
+        {
+          (uint8_t)mode
+        }
+      });
+    } catch (const sdbus::Error& e) {
+      malcLog(MALC_LOG_ERROR, e.what());
+    }
   }
 
 private:
@@ -125,17 +140,23 @@ private:
 
   void InterpretSkaaAPI(SkaaUARTTransaction& transaction)
   {
+    malcLog(MALC_LOG_DEBUG, "Interpreting SKAA API from UART -> cmd: " + std::to_string(static_cast<uint8_t>(transaction.cmd)) + " len: " + std::to_string(transaction.len));
     auto& payload = transaction.payload;
     IOHandlerProxy::CommandStructTy data = {
       static_cast<uint8_t>(transaction.cmd),
       static_cast<uint8_t>(transaction.len),
       std::vector<uint8_t>(payload.begin(), payload.end())
     };
-    io_proxy.OnSkaaUART(data);
+    try {
+      io_proxy.OnSkaaUART(data);
+    } catch (const sdbus::Error& e) {
+      malcLog(MALC_LOG_ERROR, e.what());
+    }
   }
 
   void InterpretMalcCommand(SkaaUARTTransaction& transaction)
   {
+    malcLog(MALC_LOG_DEBUG, "Interpreting MALC Command from UART -> cmd: " + std::to_string(static_cast<uint8_t>(transaction.cmd)) + " len: " + std::to_string(transaction.len));
     auto& payload = transaction.payload;
     auto cmd = static_cast<MalcCommand>(payload[0]);
     auto data0 = payload[1];
@@ -149,29 +170,37 @@ private:
 
     switch (cmd) {
       case MalcCommand::BUTTON_PRESS: {
-        io_proxy.Notify({
-          API::AccessType::EVENT,
-          {API::Origin::SAGE, ""},
-          {API::Destination::DISPLAY, ""},
-          API::Category::DISPLAY,
-          Display::APIIndex::BUTTON,
-          std::vector<uint8_t>({
-            data0,
-            data1
-          })
-        });
+        try {
+            io_proxy.Notify({
+            API::AccessType::EVENT,
+            {API::Origin::SAGE, ""},
+            {API::Destination::DISPLAY, ""},
+            API::Category::DISPLAY,
+            Display::APIIndex::BUTTON,
+            std::vector<uint8_t>({
+                data0,
+                data1
+            })
+            });
+        } catch (const sdbus::Error& e) {
+          malcLog(MALC_LOG_ERROR, e.what());
+        }
       } break;
       case MalcCommand::KNOB_EVENT: {
-        io_proxy.Notify({
-          API::AccessType::EVENT,
-          {API::Origin::SAGE, ""},
-          {API::Destination::DISPLAY, ""},
-          API::Category::DISPLAY,
-          Display::APIIndex::KNOB,
-          {
-            data0
-          }
-        });
+        try {
+          io_proxy.Notify({
+            API::AccessType::EVENT,
+            {API::Origin::SAGE, ""},
+            {API::Destination::DISPLAY, ""},
+            API::Category::DISPLAY,
+            Display::APIIndex::KNOB,
+            {
+              data0
+            }
+          });
+        } catch (const sdbus::Error& e) {
+          malcLog(MALC_LOG_ERROR, e.what());
+        }
       } break;
       case MalcCommand::STATUS_VOLTAGE: {
         uint8_t voltage_idx = data0;

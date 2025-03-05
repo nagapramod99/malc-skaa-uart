@@ -8,6 +8,7 @@
 #include "CircularBuffer.h"
 #include "API_Consts.h"
 #include "MalcUARTDevice.h"
+#include "MalcLog.h"
 
 #include "SkaaUARTCommon.h"
 
@@ -56,6 +57,7 @@ public:
       data1
     }};
 
+    malcLog(MALC_LOG_DEBUG, "Sending Malc Command over UART -> cmd: " + std::to_string(static_cast<uint8_t>(cmd)) + " data0: " + std::to_string(data0) + " data1: " + std::to_string(data1));
     dev.Write(&buf[0], buf.size());
   }
   
@@ -75,6 +77,7 @@ public:
       buf[i + 4] = data[i];
     }
 
+    malcLog(MALC_LOG_DEBUG, "Writing SKAA API over UART -> reg: " + std::to_string(static_cast<uint8_t>(reg)) + " destination: " + std::to_string(destination) + " len: " + std::to_string(true_len));
     dev.Write(&buf[0], true_len + 4);
   }
   
@@ -92,6 +95,7 @@ public:
       buf[i + 2] = api.payload[i];
     }
 
+    malcLog(MALC_LOG_DEBUG, "Writing Raw over UART -> cmd: " + std::to_string(static_cast<uint8_t>(api.cmd)) + " len: " + std::to_string(true_len));
     dev.Write(&buf[0], true_len + 2);
   }
   
@@ -104,6 +108,7 @@ public:
       destination
     }};
 
+    malcLog(MALC_LOG_DEBUG, "Requesting SKAA API over UART -> reg: " + std::to_string(static_cast<uint8_t>(reg)) + " destination: " + std::to_string(destination));
     dev.Write(&buf[0], buf.size());
   }
 

@@ -9,6 +9,8 @@
 #include "IOHandlerProxy.h"
 #include "SkaaUARTAdaptor.h"
 
+#include "MalcLog.h"
+
 static const uint8_t kNumReads = 10;
 static bool kill_daemon = false;
 
@@ -42,6 +44,9 @@ bool should_exit(void)
 
 int main(int argc, char* argv[])
 {
+
+  initMalcLog("skaa_uart_daemon.log");
+  setLogLevel(MALC_LOG_DEBUG);
 
   init_daemon();
 
