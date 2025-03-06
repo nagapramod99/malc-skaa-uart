@@ -34,6 +34,15 @@ public:
   
   void Notify(const NotifyType& api) override final
   {
+    MalcAPI malc_api(api);
+    malcLog(MALC_LOG_DEBUG, std::string("Notify SKAA UART") 
+            + std::string(" \n\taccess-type\t: ") + std::to_string(static_cast<uint8_t>(malc_api.access_type)) 
+            + std::string(" \n\tsrc\t\t: ") + std::to_string(std::get<0>(malc_api.origin)) + ", " + std::get<1>(malc_api.origin)
+            + std::string(" \n\tdest\t\t: ") + std::to_string(std::get<0>(malc_api.destination)) + ", " + std::get<1>(malc_api.destination)
+            + std::string(" \n\tcategory\t: ") + std::to_string(malc_api.category)
+            + std::string(" \n\tindex\t\t: ") + std::to_string(malc_api.index)
+            + std::string(" \n\tpayload-size\t: ") + std::to_string(malc_api.payload.size()));
+
     Process(api);
   }
 

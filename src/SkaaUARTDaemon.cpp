@@ -77,7 +77,7 @@ int main(int argc, char* argv[])
   connection->enterEventLoopAsync();
 
   while(true) {
-    std::cout << "loop...\n";
+    // std::cout << "loop...\n";
 
     skaa_uart_app.Tick();
 
@@ -92,6 +92,8 @@ int main(int argc, char* argv[])
 
   connection->releaseName(adaptor_service);
   connection->leaveEventLoop();
+
+  deinitMalcLog(malc_log.get());
 
   return 0;
 }
