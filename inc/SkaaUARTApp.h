@@ -32,7 +32,7 @@ public:
     uint8_t num = uart.Collect(&uart_buf[0], uart_buf.size());
 
     for (uint8_t idx = 0; idx < num; idx++) {
-      malcLog(MALC_LOG_DEBUG, "Processing UART Transaction.");
+      malcLog(MALC_LOG_DEBUG, "Processing UART Transaction");
       InterpretTransaction(uart_buf[idx]);
     }
   }
