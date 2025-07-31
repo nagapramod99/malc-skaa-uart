@@ -143,13 +143,25 @@ private:
   {
     malcLog(MALC_LOG_DEBUG, "Interpreting SKAA API from UART -> cmd: " + std::to_string(static_cast<uint8_t>(transaction.cmd)) + " len: " + std::to_string(transaction.len));
     auto& payload = transaction.payload;
-    IOHandlerProxy::CommandStructTy data = {
-      static_cast<uint8_t>(transaction.cmd),
-      static_cast<uint8_t>(transaction.len),
-      std::vector<uint8_t>(payload.begin(), payload.end())
-    };
+
+    std::vector<uint8_t> data;
+    for (uint8_t i = 0; i < transaction.len; i++) {
+      data.push_back(payload[i]);
+    }
+    // IOHandlerProxy::CommandStructTy data = {
+    //   static_cast<uint8_t>(transaction.cmd),
+    //   static_cast<uint8_t>(transaction.len),
+    //   std::vector<uint8_t>(payload.begin(), payload.end())
+    // };
     try {
-      io_proxy.OnSkaaUART(data);
+        io_proxy.Notify({
+        API::AccessType::SET,
+        {API::Origin::SAGE, ""},
+        {API::Destination::DISPLAY, ""},
+        API::Category::SKAA,
+        Skaa::APIIndex::SKAA_API,
+        data
+        });
     } catch (const sdbus::Error& e) {
       malcLog(MALC_LOG_ERROR, e.what());
     }
