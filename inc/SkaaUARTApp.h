@@ -144,10 +144,6 @@ private:
     malcLog(MALC_LOG_DEBUG, "Interpreting SKAA API from UART -> cmd: " + std::to_string(static_cast<uint8_t>(transaction.cmd)) + " len: " + std::to_string(transaction.len));
     auto& payload = transaction.payload;
 
-    std::vector<uint8_t> data;
-    for (uint8_t i = 0; i < transaction.len; i++) {
-      data.push_back(payload[i]);
-    }
     // IOHandlerProxy::CommandStructTy data = {
     //   static_cast<uint8_t>(transaction.cmd),
     //   static_cast<uint8_t>(transaction.len),
@@ -160,7 +156,7 @@ private:
         {API::Destination::DISPLAY, ""},
         API::Category::SKAA,
         Skaa::APIIndex::SKAA_API,
-        data
+        std::vector<uint8_t>(payload.begin(), payload.end())
         });
     } catch (const sdbus::Error& e) {
       malcLog(MALC_LOG_ERROR, e.what());
@@ -182,6 +178,10 @@ private:
     };
 
     switch (cmd) {
+      case MalcCommand::BUTTON_PRESS: {
+        if (data0 == Display::ButtonIndex::POWER && data1 == Display::ButtonPress::LONG) {
+            uart.SendMalcCommand(MalcCommand::SET_EN, (uint8_t)0x00, (uint8_t)0x09); // Power off MPU
+        }
       case MalcCommand::BUTTON_PRESS: {
         try {
             io_proxy.Notify({
