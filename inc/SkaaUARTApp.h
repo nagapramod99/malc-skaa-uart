@@ -182,7 +182,6 @@ private:
         if (data0 == Display::ButtonIndex::POWER && data1 == Display::ButtonPress::LONG) {
             uart.SendMalcCommand(MalcCommand::SET_EN, (uint8_t)0x00, (uint8_t)0x09); // Power off MPU
         }
-      case MalcCommand::BUTTON_PRESS: {
         try {
             io_proxy.Notify({
             API::AccessType::EVENT,

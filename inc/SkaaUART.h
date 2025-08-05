@@ -51,7 +51,7 @@ public:
   {
     std::array<uint8_t, 5> buf = {{
       static_cast<uint8_t>(UARTCommand::MALC_CMD_TO_X2),
-      2,
+      3,
       static_cast<uint8_t>(cmd),
       data0,
       data1
