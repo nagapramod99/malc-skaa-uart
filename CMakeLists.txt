@@ -28,11 +28,12 @@ set(kTestNameList
 # Dependencies
 find_package(PkgConfig REQUIRED)
 find_package(sdbus-c++ REQUIRED)
+find_package(cppzmq REQUIRED)
 find_package(malc-common REQUIRED)
 
 # Build library
 add_library(${kLibName} SHARED ${CMAKE_CURRENT_LIST_DIR}/src/placeholder.cpp)
-target_link_libraries(${kLibName} PUBLIC malc-common::malc-common)
+target_link_libraries(${kLibName} PUBLIC malc-common::malc-common cppzmq)
 
 set_target_properties(${kLibName} PROPERTIES PUBLIC_HEADER "${kHeaderFiles}")
 set_target_properties(${kLibName} PROPERTIES DEBUG_POSTFIX "d")
@@ -44,7 +45,7 @@ target_include_directories(
 
 # Build daemon
 add_executable(${kDaemonName} ${kProjSrc})
-target_link_libraries(${kDaemonName} PRIVATE SDBusCpp::sdbus-c++ ${kLibName})
+target_link_libraries(${kDaemonName} PRIVATE SDBusCpp::sdbus-c++ cppzmq ${kLibName})
 
 target_include_directories(${kDaemonName} PUBLIC ${CMAKE_CURRENT_LIST_DIR}/inc/ ${CMAKE_CURRENT_LIST_DIR}/interface/)
 target_compile_features(${kDaemonName} PRIVATE cxx_std_17)
@@ -73,7 +74,7 @@ foreach (test_var_name ${kTestNameList})
 
     add_executable(${test_name} ${CMAKE_CURRENT_LIST_DIR}/test/${test_src})
     target_include_directories(${test_name} PUBLIC ${CMAKE_CURRENT_LIST_DIR}/inc/)
-    target_link_libraries(${test_name} PRIVATE ${kLibName})
+    target_link_libraries(${test_name} PRIVATE cppzmq ${kLibName})
     install(TARGETS ${test_name} DESTINATION ${kBinLocation})
 endforeach()
 

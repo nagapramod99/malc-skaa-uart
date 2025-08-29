@@ -11,8 +11,12 @@
 #include "MalcUARTDevice.h"
 #include "MalcLog.h"
 
-#include "SkaaUARTCommon.h"
+#include <nlohmann/json.hpp>
 
+#include "SkaaUARTCommon.h"
+#include "IPCHelpers.h"
+
+using json = nlohmann::json;
 
 static std::array<SkaaUARTTransaction, 32> uart_buf = {{}};
 
@@ -20,9 +24,14 @@ class SkaaUARTApp {
 public:
   SkaaUARTApp(IOHandlerProxy& io_proxy_) :
     uart("/dev/ttyS3"),
-    io_proxy(io_proxy_)
+    io_proxy(io_proxy_),
+    ctx(1), 
+    sock_disp_send(ctx, zmq::socket_type::push),
+    sock_disp_recv(ctx, zmq::socket_type::pull)
   {
     malcLog(MALC_LOG_DEBUG, "Initializing SkaaUARTApp");
+    sock_disp_send.connect(kTCPAddrSend);
+    sock_disp_recv.bind(kTCPAddrRecv);
   }
 
   ~SkaaUARTApp() {}
@@ -34,6 +43,44 @@ public:
     for (uint8_t idx = 0; idx < num; idx++) {
       malcLog(MALC_LOG_DEBUG, "Processing UART Transaction");
       InterpretTransaction(uart_buf[idx]);
+    }
+
+    std::string data;
+    if (IPC::poll_and_process(sock_disp_recv, data, 0)) {
+    const json j = json::parse(data);
+    MalcAPI2 api;
+    IPC::from_json(j, api);   
+
+      switch (api.access_type) {
+        case API::AccessType::GET: {
+          if (api.category == API::Category::SKAA) {
+            switch (api.index) {
+              case Skaa::APIIndex::SAGE_MODE: {
+                NotifySageMode();
+              } break;
+              case Skaa::APIIndex::SKAA_API: {
+                RegIndex reg = static_cast<RegIndex>(api.payload[0]);
+                uint8_t destination = api.payload[1];
+                uart.RequestSkaaApi(reg, destination);
+              } break;
+            }
+          }
+        } break;
+        case API::AccessType::SET: {
+          if (api.category == API::Category::SKAA) {
+            switch (api.index) {
+              case Skaa::APIIndex::SAGE_MODE: {
+                SetSageMode(static_cast<SageMode>(api.payload[0]));
+              } break;
+              case Skaa::APIIndex::SKAA_API: {
+                RegIndex reg = static_cast<RegIndex>(api.payload[0]);
+                uint8_t destination = api.payload[1];
+                uart.WriteSkaaApi(reg, destination, &api.payload[2], 8);
+              } break;
+            }
+          }
+        } break;
+      }
     }
   }
 
@@ -149,18 +196,27 @@ private:
     //   static_cast<uint8_t>(transaction.len),
     //   std::vector<uint8_t>(payload.begin(), payload.end())
     // };
-    try {
-        io_proxy.Notify({
-        API::AccessType::SET,
-        {API::Origin::SAGE, ""},
-        {API::Destination::DISPLAY, ""},
-        API::Category::SKAA,
-        Skaa::APIIndex::SKAA_API,
-        std::vector<uint8_t>(payload.begin(), payload.end())
-        });
-    } catch (const sdbus::Error& e) {
-      malcLog(MALC_LOG_ERROR, e.what());
-    }
+    // try {
+    //     io_proxy.Notify({
+    //     API::AccessType::SET,
+    //     {API::Origin::SAGE, ""},
+    //     {API::Destination::DISPLAY, ""},
+    //     API::Category::SKAA,
+    //     Skaa::APIIndex::SKAA_API,
+    //     std::vector<uint8_t>(payload.begin(), payload.end())
+    //     });
+    // } catch (const sdbus::Error& e) {
+    //   malcLog(MALC_LOG_ERROR, e.what());
+    // }
+    IPC::send_api(MalcAPI2({
+      API::AccessType::SET,
+      {API::Origin::SAGE, ""},
+      {API::Destination::DISPLAY, ""},
+      API::Category::SKAA,
+      Skaa::APIIndex::SKAA_API,
+      std::vector<uint8_t>(payload.begin(), payload.end())
+    }), sock_disp_send);
+
   }
 
   void InterpretMalcCommand(SkaaUARTTransaction& transaction)
@@ -229,6 +285,10 @@ private:
 public:
   SkaaUART uart;
   IOHandlerProxy& io_proxy;
+
+  zmq::context_t ctx;
+  zmq::socket_t sock_disp_send;
+  zmq::socket_t sock_disp_recv;
 
   std::array<bool, Power::Enable::NUM_ENABLES> enable;
   std::array<uint8_t, Power::Voltage::NUM_VOLTAGES> voltage;
