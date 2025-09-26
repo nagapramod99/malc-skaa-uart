@@ -155,7 +155,7 @@ public:
       {API::Origin::SAGE, ""},
       {API::Destination::ALL, ""},
       API::Category::POWER,
-      Skaa::APIIndex::VOLTAGE_STATUS,
+      Power::APIIndex::VOLTAGE_STATUS,
       {
         voltage_index,
         voltage[voltage_index]
@@ -278,7 +278,7 @@ private:
           {API::Origin::SAGE, ""},
           {API::Destination::DISPLAY, ""},
           API::Category::DISPLAY,
-          Skaa::APIIndex::BUTTON,
+          Display::APIIndex::BUTTON,
           {
             data0,
             data1
@@ -306,7 +306,7 @@ private:
           {API::Origin::SAGE, ""},
           {API::Destination::DISPLAY, ""},
           API::Category::DISPLAY,
-          Skaa::APIIndex::KNOB,
+          Display::APIIndex::KNOB,
           { data0 }
         }), sock_disp_send);
       } break;
