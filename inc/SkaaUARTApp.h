@@ -30,7 +30,7 @@ public:
     sock_disp_recv(ctx, zmq::socket_type::pull)
   {
     malcLog(MALC_LOG_DEBUG, "Initializing SkaaUARTApp");
-    sock_disp_send.connect(kTCPAddrSend);
+    sock_disp_send.connect(kTCPDispAddrSend);
     sock_disp_recv.bind(kTCPAddrRecv);
   }
 
@@ -135,41 +135,61 @@ public:
   void NotifyVoltageStatus(uint8_t voltage_index)
   {
     malcLog(MALC_LOG_DEBUG, "Notifying Voltage Status -> voltage_index: " + std::to_string(voltage_index) + " value: " + std::to_string(voltage[voltage_index]));
-    try {
-      io_proxy.Notify({
-        API::AccessType::SET,
-        {API::Origin::SAGE, ""},
-        {API::Destination::ALL, ""},
-        API::Category::POWER,
-        Power::APIIndex::VOLTAGE_STATUS,
-        {
-          voltage_index,
-          voltage[voltage_index]
-        }
-      });
-    } catch (const sdbus::Error& e) {
-      malcLog(MALC_LOG_ERROR, e.what());
-    }
+    // try {
+    //   io_proxy.Notify({
+    //     API::AccessType::SET,
+    //     {API::Origin::SAGE, ""},
+    //     {API::Destination::ALL, ""},
+    //     API::Category::POWER,
+    //     Power::APIIndex::VOLTAGE_STATUS,
+    //     {
+    //       voltage_index,
+    //       voltage[voltage_index]
+    //     }
+    //   });
+    // } catch (const sdbus::Error& e) {
+    //   malcLog(MALC_LOG_ERROR, e.what());
+    // }
+    IPC::send_api(MalcAPI2({
+      API::AccessType::SET,
+      {API::Origin::SAGE, ""},
+      {API::Destination::ALL, ""},
+      API::Category::POWER,
+      Skaa::APIIndex::VOLTAGE_STATUS,
+      {
+        voltage_index,
+        voltage[voltage_index]
+      }
+    }), sock_disp_send);
   }
 
 
   void NotifySageMode(void)
   {
     malcLog(MALC_LOG_DEBUG, "Notifying Sage Mode -> mode: " + std::to_string((uint8_t)mode));
-    try {
-      io_proxy.Notify({
-        API::AccessType::SET,
-        {API::Origin::SAGE, ""},
-        {API::Destination::ALL, ""},
-        API::Category::SKAA,
-        Skaa::APIIndex::SAGE_MODE,
-        {
-          (uint8_t)mode
-        }
-      });
-    } catch (const sdbus::Error& e) {
-      malcLog(MALC_LOG_ERROR, e.what());
-    }
+    // try {
+    //   io_proxy.Notify({
+    //     API::AccessType::SET,
+    //     {API::Origin::SAGE, ""},
+    //     {API::Destination::ALL, ""},
+    //     API::Category::SKAA,
+    //     Skaa::APIIndex::SAGE_MODE,
+    //     {
+    //       (uint8_t)mode
+    //     }
+    //   });
+    // } catch (const sdbus::Error& e) {
+    //   malcLog(MALC_LOG_ERROR, e.what());
+    // }
+    IPC::send_api(MalcAPI2({
+      API::AccessType::SET,
+      {API::Origin::SAGE, ""},
+      {API::Destination::ALL, ""},
+      API::Category::SKAA,
+      Skaa::APIIndex::SAGE_MODE,
+      { static_cast<uint8_t>(mode) } 
+    }), sock_disp_send);
+
   }
 
 private:
@@ -238,37 +258,57 @@ private:
         if (data0 == Display::ButtonIndex::POWER && data1 == Display::ButtonPress::LONG) {
             uart.SendMalcCommand(MalcCommand::SET_EN, (uint8_t)0x00, (uint8_t)0x09); // Power off MPU
         }
-        try {
-            io_proxy.Notify({
-            API::AccessType::EVENT,
-            {API::Origin::SAGE, ""},
-            {API::Destination::DISPLAY, ""},
-            API::Category::DISPLAY,
-            Display::APIIndex::BUTTON,
-            std::vector<uint8_t>({
-                data0,
-                data1
-            })
-            });
-        } catch (const sdbus::Error& e) {
-          malcLog(MALC_LOG_ERROR, e.what());
-        }
+        // try {
+        //     io_proxy.Notify({
+        //     API::AccessType::EVENT,
+        //     {API::Origin::SAGE, ""},
+        //     {API::Destination::DISPLAY, ""},
+        //     API::Category::DISPLAY,
+        //     Display::APIIndex::BUTTON,
+        //     std::vector<uint8_t>({
+        //         data0,
+        //         data1
+        //     })
+        //     });
+        // } catch (const sdbus::Error& e) {
+        //   malcLog(MALC_LOG_ERROR, e.what());
+        // }
+        IPC::send_api(MalcAPI2({
+          API::AccessType::EVENT,
+          {API::Origin::SAGE, ""},
+          {API::Destination::DISPLAY, ""},
+          API::Category::DISPLAY,
+          Skaa::APIIndex::BUTTON,
+          {
+            data0,
+            data1
+          }
+        }), sock_disp_send);
+
       } break;
       case MalcCommand::KNOB_EVENT: {
-        try {
-          io_proxy.Notify({
-            API::AccessType::EVENT,
-            {API::Origin::SAGE, ""},
-            {API::Destination::DISPLAY, ""},
-            API::Category::DISPLAY,
-            Display::APIIndex::KNOB,
-            {
-              data0
-            }
-          });
-        } catch (const sdbus::Error& e) {
-          malcLog(MALC_LOG_ERROR, e.what());
-        }
+        // try {
+        //   io_proxy.Notify({
+        //     API::AccessType::EVENT,
+        //     {API::Origin::SAGE, ""},
+        //     {API::Destination::DISPLAY, ""},
+        //     API::Category::DISPLAY,
+        //     Display::APIIndex::KNOB,
+        //     {
+        //       data0
+        //     }
+        //   });
+        // } catch (const sdbus::Error& e) {
+        //   malcLog(MALC_LOG_ERROR, e.what());
+        // }
+        IPC::send_api(MalcAPI2({
+          API::AccessType::EVENT,
+          {API::Origin::SAGE, ""},
+          {API::Destination::DISPLAY, ""},
+          API::Category::DISPLAY,
+          Skaa::APIIndex::KNOB,
+          { data0 }
+        }), sock_disp_send);
       } break;
       case MalcCommand::STATUS_VOLTAGE: {
         uint8_t voltage_idx = data0;

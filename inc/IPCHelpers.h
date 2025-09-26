@@ -15,7 +15,7 @@
 
 #include <nlohmann/json.hpp>
 
-#define kTCPAddrSend "tcp://127.0.0.1:22222"
+#define kTCPDispAddrSend "tcp://127.0.0.1:22222"
 #define kTCPAddrRecv "tcp://127.0.0.1:22223"
 
 
