@@ -21,6 +21,8 @@ enum class MalcCommand : uint8_t {
 
   // APIs T113i -> X2
   SET_EN = 0x80,
+  GET_EN = 0x81,
+  HANDLE_IMAGE = 0x82
 };
 
 enum class UARTState : uint8_t {

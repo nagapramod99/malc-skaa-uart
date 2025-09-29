@@ -104,9 +104,9 @@ public:
     switch (mode) {
       case SageMode::RX:
       case SageMode::TX: {
-        RegIndex reg = (mode == SageMode::TX) ? RegIndex::gRES : RegIndex::nRES;
+        // RegIndex reg = (mode == SageMode::TX) ? RegIndex::gRES : RegIndex::nRES;
         malcLog(MALC_LOG_DEBUG, "Setting Sage Mode -> mode: " + std::to_string((uint8_t)mode));
-        uart.WriteSkaaApi(reg, 0xE0, (uint8_t*)&mode, 1);
+        uart.SendMalcCommand(MalcCommand::HANDLE_IMAGE, (uint8_t)0x71, (uint8_t)mode);
       } break;
       default: break;
     }
@@ -256,7 +256,7 @@ private:
     switch (cmd) {
       case MalcCommand::BUTTON_PRESS: {
         if (data0 == Display::ButtonIndex::POWER && data1 == Display::ButtonPress::LONG) {
-            uart.SendMalcCommand(MalcCommand::SET_EN, (uint8_t)0x00, (uint8_t)0x09); // Power off MPU
+            uart.SendMalcCommand(MalcCommand::SET_EN, (uint8_t)0x09, (uint8_t)0x00); // Power off MPU
         }
         // try {
         //     io_proxy.Notify({
