@@ -33,6 +33,8 @@ public:
     sock_disp_send.connect(kTCPDispAddrSend);
     sock_disp_recv.bind(kTCPAddrRecv);
 
+    usleep(500000);
+
     // Set AMP_EN high
     uart.SendMalcCommand(MalcCommand::SET_EN, static_cast<uint8_t>(EnableIndex::AMP_EN), static_cast<uint8_t>(EnableStatus::ENABLE));
   }
