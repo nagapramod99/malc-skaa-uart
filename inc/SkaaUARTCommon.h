@@ -6,6 +6,29 @@
 
 #include "APIDefs.h"
 
+enum class ButtonNumber : uint8_t {
+  F1 = 0,
+  F2 = 1,
+  F3 = 2,
+  F4 = 3,
+  F5 = 4,
+  POWER_BUTTON = 5,
+  KNOB_BUTTON = 6,
+  NONE = 0xFF
+};
+
+enum class ButtonPress : uint8_t {
+  SHORT = 0,
+  LONG = 1,
+  NONE = 0xFF
+};
+
+enum class KnobEvent : uint8_t {
+  DOWN = 0,
+  UP = 1,
+  NONE = 0xFF
+};
+
 enum class SageMode : uint8_t {
   RX = 0,
   TX = 1,
@@ -32,6 +55,30 @@ enum class UARTState : uint8_t {
   ACK,
   NACK
 };
+
+enum class EnableIndex : uint8_t {
+  PWR_EN = 0,
+  VBUS_EN = 1,
+  REM_EN = 2,
+  ANT_EN = 3,
+  AMF_EN = 4,
+  SXD_EN = 5,
+  NMEA_EN = 6,
+  LED_EN = 7,
+  AMP_STBY = 8,
+  SPH_ASSERT = 9,
+  AMP_EN = 10
+};
+
+enum class EnableStatus : uint8_t {
+  ENABLE = 1,
+  DISABLE = 0
+};
+
+enum class ImageCommand : uint8_t {
+  GET_IMAGE = 0x70,
+  RUN_IMAGE = 0x71
+}; 
 
 enum class UARTCommand : uint8_t {
   READ = 0x50,
