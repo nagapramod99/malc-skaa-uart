@@ -33,10 +33,9 @@ public:
     sock_disp_send.connect(kTCPDispAddrSend);
     sock_disp_recv.bind(kTCPAddrRecv);
 
-    usleep(500000);
-
-    // Set AMP_EN high
+    usleep(2 * 1000000);
     uart.SendMalcCommand(MalcCommand::SET_EN, static_cast<uint8_t>(EnableIndex::AMP_EN), static_cast<uint8_t>(EnableStatus::ENABLE));
+
   }
 
   ~SkaaUARTApp() {}
@@ -46,7 +45,7 @@ public:
     uint8_t num = uart.Collect(&uart_buf[0], uart_buf.size());
 
     for (uint8_t idx = 0; idx < num; idx++) {
-      malcLog(MALC_LOG_DEBUG, "Processing UART Transaction");
+      // malcLog(MALC_LOG_DEBUG, "Processing UART Transaction");
       InterpretTransaction(uart_buf[idx]);
     }
 
@@ -261,7 +260,8 @@ private:
     switch (cmd) {
       case MalcCommand::BUTTON_PRESS: {
         if (data0 == Display::ButtonIndex::POWER && data1 == Display::ButtonPress::LONG) {
-            uart.SendMalcCommand(MalcCommand::SET_EN, (uint8_t)0x09, (uint8_t)0x00); // Power off MPU
+            uart.SendMalcCommand(MalcCommand::SET_EN, static_cast<uint8_t>(EnableIndex::AMP_EN), static_cast<uint8_t>(EnableStatus::DISABLE));
+            uart.SendMalcCommand(MalcCommand::SET_EN, static_cast<uint8_t>(EnableIndex::SPH_ASSERT), static_cast<uint8_t>(EnableStatus::DISABLE)); // Power off MPU
         }
         // try {
         //     io_proxy.Notify({
