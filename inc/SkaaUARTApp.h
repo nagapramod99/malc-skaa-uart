@@ -111,6 +111,8 @@ public:
         // RegIndex reg = (mode == SageMode::TX) ? RegIndex::gRES : RegIndex::nRES;
         malcLog(MALC_LOG_DEBUG, "Setting Sage Mode -> mode: " + std::to_string((uint8_t)mode));
         uart.SendMalcCommand(MalcCommand::HANDLE_IMAGE, (uint8_t)0x71, (uint8_t)mode);
+        usleep(2500000);
+        uart.SendMalcCommand(MalcCommand::SET_EN, static_cast<uint8_t>(EnableIndex::AMP_EN), static_cast<uint8_t>(EnableStatus::ENABLE));
       } break;
       default: break;
     }
